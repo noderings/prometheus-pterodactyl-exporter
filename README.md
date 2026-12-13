@@ -1,5 +1,7 @@
 # prometheus-pterodactyl-exporter
 
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/noderings/prometheus-pterodactyl-exporter/blob/main/LICENSE)
+
 A [Prometheus](https://prometheus.io/) exporter for the [Pterodactyl](https://pterodactyl.io/) game server panel. It reads nodes and servers from the panel API and exposes them as `ptero_*` metrics.
 
 It was built for [NodeRings](https://noderings.com/), but it works with any Pterodactyl panel. It is a single Python file with no dependencies beyond the standard library.
@@ -103,6 +105,12 @@ Labels: `panel`, `name` (the server's external ID), `identifier`.
 | `ptero_server_disk_bytes` | Current disk use (needs the client key) |
 | `ptero_server_network_rx_bytes` | Bytes received (counter, needs the client key) |
 | `ptero_server_network_tx_bytes` | Bytes sent (counter, needs the client key) |
+
+## Links
+
+- Website: [noderings.com](https://noderings.com)
+- Docs: [docs.noderings.com](https://docs.noderings.com)
+- For providers: [noderings.com/for-providers/pterodactyl](https://noderings.com/for-providers/pterodactyl)
 
 ## License
 

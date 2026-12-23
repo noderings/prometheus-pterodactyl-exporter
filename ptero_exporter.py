@@ -92,7 +92,7 @@ def _refresh_index(base: str, key: str) -> None:
     while True:
         try:
             _index_servers(base, key)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f"server index failed: {exc}", flush=True)
         time.sleep(_INDEX_INTERVAL)
 
@@ -111,7 +111,8 @@ def _get(base: str, key: str, path: str) -> dict[str, Any]:
     for attempt in range(4):
         try:
             with urlopen(request, timeout=20) as response:
-                return json.load(response)
+                payload: dict[str, Any] = json.load(response)
+                return payload
         except HTTPError as exc:
             if exc.code != 429 or attempt == 3:
                 raise
@@ -366,10 +367,10 @@ def _stamp_panel(line: str, panel: str) -> str:
     if not line or line.startswith("#") or " " not in line:
         return line
     metric, rest = line.split(" ", 1)
-    if "{" in metric:
-        metric = metric.replace("{", '{panel="%s",' % panel, 1)
+    if "{" in metric:  # noqa: SIM108 two short branches read better than one 115-column line
+        metric = metric.replace("{", f'{{panel="{panel}",', 1)
     else:
-        metric = '%s{panel="%s"}' % (metric, panel)
+        metric = f'{metric}{{panel="{panel}"}}'
     return f"{metric} {rest}"
 
 
@@ -381,7 +382,7 @@ def _refresh_render(base: str, application_key: str, client_key: str) -> None:
             with _render_lock:
                 _rendered["body"] = body
             print("metrics refresh ready", flush=True)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             print(f"metrics refresh failed: {exc}", flush=True)
         time.sleep(_RENDER_INTERVAL)
 
@@ -391,23 +392,16 @@ def _cached_body(panel: str) -> str:
         body = _rendered["body"]
     if body:
         return body
-    return (
-        "# HELP ptero_up Panel API scrape succeeded.\n"
-        "# TYPE ptero_up gauge\n"
-        f'ptero_up{{panel="{panel}"}} 0\n'
-    )
+    return f'# HELP ptero_up Panel API scrape succeeded.\n# TYPE ptero_up gauge\nptero_up{{panel="{panel}"}} 0\n'
 
 
 def render(base: str, application_key: str, client_key: str = "") -> str:
     """Prometheus text. ptero_up is 0 when the panel API cannot be read."""
     panel = _label(panel_instance(base))
-    header = (
-        "# HELP ptero_up Panel API scrape succeeded.\n"
-        "# TYPE ptero_up gauge\n"
-    )
+    header = "# HELP ptero_up Panel API scrape succeeded.\n# TYPE ptero_up gauge\n"
     try:
         body = collect(base, application_key, client_key)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return header + f'ptero_up{{panel="{panel}"}} 0\n# error {exc}\n'
     stamped = "\n".join(_stamp_panel(line, panel) for line in body.splitlines() if line != "")
     return header + f'ptero_up{{panel="{panel}"}} 1\n' + stamped + "\n"
@@ -418,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
     key = ""
     client_key = ""
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if self.path not in {"/metrics", "/"}:
             self.send_response(404)
             self.end_headers()
